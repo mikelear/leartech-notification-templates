@@ -1,0 +1,21 @@
+# Onboarding invitation — the first notification template.
+#
+# Rendered by leartech-notification-service from the Maestro event
+# identity.invite.requested, which auth-service announces when an admin invites or
+# onboards a user. The `link` is a SEALED one-time enrol token (minted + sealed
+# before the event is published), so a channel can never forge a credential link.
+#
+# Neutral block list → per-channel renderer. Phase 1 renders this to email (html +
+# text); Slack / Teams / web renderers consume the SAME blocks in later phases.
+event: identity.invite.requested
+
+# Channels with a subject line (email) use this; channels without ignore it.
+subject: "You've been invited to {{tenant_display_name}}"
+
+content:
+  - heading: "You've been invited to {{tenant_display_name}}"
+  - text: "Hi {{display_name | default: 'there'}}, you've been invited to set up your account."
+  - action:
+      label: "Accept invitation"
+      url: "{{link}}"
+  - text: "This invitation expires {{expires_at | humanize}}. If you weren't expecting it, you can safely ignore this message."
