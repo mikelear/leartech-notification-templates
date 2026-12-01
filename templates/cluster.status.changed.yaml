@@ -1,0 +1,45 @@
+# A cluster changed state
+
+_Rendered by leartech-notification-service from `cluster.status.changed`, which leartech-cluster-api announces
+when a cluster moves between `requested` → `provisioning` → `ready` / `failed`._
+
+_Why this is the only cluster event with a template: `cluster.step.settled` fires up to 19 times per build, and
+that is a progress view, not an email. Nineteen messages about steps is how a customer stops reading them._
+
+event: cluster.status.changed
+
+subject: >-
+  {{#if to=="ready"}}Your cluster is ready — {{cluster_name}}
+  {{~else if to=="failed"}}Your cluster needs attention — {{cluster_name}}
+  {{~else}}Your cluster is being set up — {{cluster_name}}{{/if}}
+
+content:
+  # THE HEADING IS DERIVED FROM THE STATUS, so one template covers four transitions and the wording cannot drift
+  # between them. `to` is the field the event always carries; `message` is the one line the pipeline wrote.
+  - heading: >-
+      {{#if to=="requested"}}We've got your order
+      {{~else if to=="provisioning"}}Your cluster is being built
+      {{~else if to=="ready"}}Your cluster is ready
+      {{~else}}Something went wrong{{/if}}
+
+  - text: >-
+      {{#if to=="requested"}}Your payment is confirmed and your cluster is queued. Nothing has been created yet —
+      we start as soon as your paid order reaches the build.
+      {{~else if to=="provisioning"}}{{message | default: "We're creating your repository, credentials and configuration."}}
+      {{~else if to=="ready"}}Your cluster is up: {{domain}}. Your administrator has been sent a separate
+      invitation to sign in.
+      {{~else}}The build stopped at: {{message | default: "an unnamed step"}}. Nothing was charged again, and no
+      action is needed from you — we have the failure and will pick it up.{{/if}}
+
+  # A FACT TABLE RATHER THAN PROSE, because these four values are what a customer reads back to support when
+  # something is wrong, and prose is what they get wrong when copying.
+  - facts:
+      cluster: "{{cluster_name}}"
+      domain: "{{domain}}"
+      project: "{{project}}"
+      status: "{{to}}"
+
+  - text: "Cluster {{cluster_name}} · project {{project}} · {{domain}}"
+
+  - text: >-
+      If you weren't expecting this, tell us and we'll close the cluster down.
