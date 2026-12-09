@@ -1,0 +1,22 @@
+# Promotion code issued — the promo-code email (Option A: separate from the
+# onboarding invite; a code can be issued to an EXISTING user at any time).
+#
+# Rendered by leartech-notification-service from the Maestro event
+# subscription.promo.issued, which leartech-subscription-api announces when a
+# per-user promo code is issued (POST /api/v1/promos/codes). The annotations are
+# the registration's declared keys: tenant, code, expires_at, email, plan.
+#
+# Neutral block list -> per-channel renderer. Phase 1 renders this to email
+# (html + text); later channels consume the SAME blocks.
+event: subscription.promo.issued
+
+subject: "Your Ship Proven promotion code"
+
+content:
+  - heading: "Your promotion code is ready"
+  - text: "Here is your promotion code — it covers your subscription, no payment needed."
+  - text: "{{code}}"
+  - action:
+      label: "Choose your plan"
+      url: "{{action_url | default: 'https://billing-ui-ship-proven.jx.leartech.com/review'}}"
+  - text: "This code expires {{expires_at | humanize}} and can be used once. If you weren't expecting it, you can safely ignore this message."
