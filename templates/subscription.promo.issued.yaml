@@ -16,7 +16,4 @@ content:
   - heading: "Your promotion code is ready"
   - text: "Here is your promotion code — it covers your subscription, no payment needed."
   - text: "{{code}}"
-  - action:
-      label: "Choose your plan"
-      url: "{{action_url | default: 'https://billing-ui-ship-proven.jx.leartech.com/review'}}"
-  - text: "This code expires {{expires_at | humanize}} and can be used once. If you weren't expecting it, you can safely ignore this message."
+  - text: "This code expires {{expires_at | humanize}} and can be used once. Enter it when you choose your plan. If you weren't expecting it, you can safely ignore this message."
